@@ -3,222 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Exacta (Basada en Excel)</title>
+    <title>Calculadora Uber (Con/Sin RFC)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .excel-input {
-            @apply w-full border border-gray-300 px-3 py-2 rounded text-right font-mono focus:ring-2 focus:ring-green-500 focus:outline-none transition-all;
-        }
-        .excel-header {
-            @apply bg-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider py-2 px-3 border-b border-gray-200;
-        }
-        .excel-cell {
-            @apply py-3 px-3 border-b border-gray-100 text-sm;
-        }
+        .transition-all-300 { transition: all 0.3s ease-in-out; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+<body class="bg-gray-50 text-slate-800 min-h-screen flex items-center justify-center p-4">
 
-    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+    <div class="max-w-2xl w-full bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-200">
         
-        <div class="bg-slate-900 text-white p-6 md:p-8 flex justify-between items-center relative overflow-hidden">
-            <div class="relative z-10">
-                <h1 class="text-2xl md:text-3xl font-bold">Calculadora de Utilidad Real</h1>
-                <p class="text-slate-400 text-sm mt-1">Lógica basada en: <i>Impuestos y comisiones plataformas.xlsx</i></p>
+        <div class="bg-slate-900 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold mb-4">Calculadora de Ganancia Real</h1>
+            
+            <div class="inline-flex bg-slate-800 p-1 rounded-full relative">
+                <div class="w-1/2 h-full absolute top-0 left-0 bg-green-500 rounded-full transition-all-300 opacity-20" id="toggleBg"></div>
+                <button onclick="setMode('conRFC')" id="btnConRFC" class="relative z-10 px-6 py-2 rounded-full text-sm font-semibold transition-colors text-white bg-green-600 shadow-lg">
+                    ✅ Tengo RFC
+                </button>
+                <button onclick="setMode('sinRFC')" id="btnSinRFC" class="relative z-10 px-6 py-2 rounded-full text-sm font-semibold transition-colors text-slate-400 hover:text-white">
+                    ❌ No tengo RFC
+                </button>
             </div>
-            <div class="absolute right-0 top-0 h-full w-32 bg-green-500 opacity-10 transform skew-x-12"></div>
+            <p class="text-xs text-slate-400 mt-3" id="statusText">Régimen Estándar: Retenciones bajas</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
-            
-            <div class="md:col-span-4 bg-slate-50 p-6 border-r border-slate-200">
-                <h3 class="text-sm font-bold text-slate-900 mb-4 flex items-center">
-                    <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Configuración de Tasas
-                </h3>
-                
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-500 mb-1 font-semibold">Comisión Plataforma (%)</label>
-                        <input type="number" id="comisionPct" value="30" class="excel-input" oninput="calculate()">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-500 mb-1 font-semibold">IVA sobre Comisión (%)</label>
-                        <div class="relative">
-                            <input type="number" id="ivaComisionPct" value="16" class="excel-input text-gray-500 bg-gray-100" readonly>
-                            <span class="absolute right-8 top-2 text-xs text-gray-400 select-none">%</span>
-                        </div>
-                        <p class="text-[10px] text-slate-400 mt-1">Resulta en 4.8% efectivo</p>
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-500 mb-1 font-semibold">Retención IVA (%)</label>
-                        <input type="number" id="retIvaPct" value="8" class="excel-input" oninput="calculate()">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-500 mb-1 font-semibold">Retención ISR (%)</label>
-                        <input type="number" id="retIsrPct" value="1.4" class="excel-input" oninput="calculate()">
-                        <p class="text-[10px] text-slate-400 mt-1">Valor de tu Excel (Columna F)</p>
-                    </div>
-                </div>
-
-                <div class="mt-8 p-4 bg-yellow-50 rounded-lg border border-yellow-100">
-                    <p class="text-xs text-yellow-800 font-medium">Factor de Deducción Total:</p>
-                    <p class="text-2xl font-bold text-yellow-600" id="factorTotalDisplay">44.2%</p>
-                    <p class="text-[10px] text-yellow-700 mt-1">De cada $100 que vendes, la app y el SAT retienen esto.</p>
+        <div class="p-8">
+            <div class="mb-8 text-center">
+                <label class="block text-lg font-bold text-gray-700 mb-2">¿Cuánto quieres ganar libre? (Tu Precio Local)</label>
+                <div class="relative max-w-xs mx-auto">
+                    <span class="absolute left-4 top-3 text-2xl text-gray-400">$</span>
+                    <input type="number" id="target" placeholder="15" 
+                        class="w-full text-center pl-8 pr-4 py-3 text-3xl font-bold border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none"
+                        oninput="calc()">
                 </div>
             </div>
 
-            <div class="md:col-span-8 p-6 md:p-8">
-                
-                <div class="mb-8">
-                    <label class="block text-lg font-bold text-slate-700 mb-2">¿Cuánto quieres ganar libre? (Precio Local)</label>
-                    <div class="relative max-w-sm">
-                        <span class="absolute left-4 top-3.5 text-gray-400 text-xl font-light">$</span>
-                        <input type="number" id="targetProfit" placeholder="Ej: 60" 
-                            class="w-full pl-10 pr-4 py-3 text-2xl font-bold text-slate-800 border-2 border-green-500 rounded-xl focus:outline-none focus:ring-4 focus:ring-green-100 transition-all shadow-sm"
-                            oninput="calculate()">
-                    </div>
+            <div class="bg-gray-50 rounded-xl p-6 border border-gray-100 mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-sm font-semibold text-gray-500 uppercase">Precio Sugerido en App</span>
+                    <span class="text-4xl font-bold text-blue-600" id="finalPrice">$0.00</span>
                 </div>
-
-                <div class="bg-slate-900 text-white rounded-xl p-6 mb-8 shadow-lg relative overflow-hidden">
-                    <div class="relative z-10 flex flex-col md:flex-row justify-between items-center">
-                        <div class="text-center md:text-left mb-4 md:mb-0">
-                            <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Debes publicar este precio:</p>
-                            <p class="text-[10px] text-slate-500">(Precio Sugerido en App)</p>
-                        </div>
-                        <div class="text-5xl font-bold text-green-400 tracking-tight" id="finalPriceDisplay">$0.00</div>
-                    </div>
+                <div class="w-full bg-gray-200 h-2 rounded-full mt-2 overflow-hidden">
+                    <div id="barGanancia" class="bg-green-500 h-full float-left" style="width: 50%"></div>
+                    <div id="barPlataforma" class="bg-red-500 h-full float-left" style="width: 50%"></div>
                 </div>
-
-                <h4 class="text-sm font-bold text-slate-700 mb-3">Desglose (Simulación de tu Venta)</h4>
-                <div class="overflow-hidden rounded-lg border border-slate-200">
-                    <table class="min-w-full">
-                        <thead>
-                            <tr>
-                                <th class="excel-header text-left">Concepto</th>
-                                <th class="excel-header text-right">% Real</th>
-                                <th class="excel-header text-right">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-slate-100">
-                            <tr>
-                                <td class="excel-cell font-bold text-slate-700">Precio Sugerido (Venta)</td>
-                                <td class="excel-cell text-right text-slate-400">100%</td>
-                                <td class="excel-cell text-right font-bold text-slate-800" id="rowPrice">$0.00</td>
-                            </tr>
-                            <tr class="bg-red-50">
-                                <td class="excel-cell text-red-800 flex items-center">
-                                    <span class="w-2 h-2 rounded-full bg-red-400 mr-2"></span> Comisión App
-                                </td>
-                                <td class="excel-cell text-right text-red-600 text-xs" id="pctComision">30%</td>
-                                <td class="excel-cell text-right text-red-700 font-mono" id="valComision">-$0.00</td>
-                            </tr>
-                            <tr class="bg-red-50">
-                                <td class="excel-cell text-red-800 pl-6 text-xs">
-                                    ↳ IVA de Comisión (16%)
-                                </td>
-                                <td class="excel-cell text-right text-red-600 text-xs" id="pctIvaCom">4.8%</td>
-                                <td class="excel-cell text-right text-red-700 font-mono" id="valIvaCom">-$0.00</td>
-                            </tr>
-                            <tr class="bg-orange-50">
-                                <td class="excel-cell text-orange-800 flex items-center">
-                                    <span class="w-2 h-2 rounded-full bg-orange-400 mr-2"></span> Retención IVA
-                                </td>
-                                <td class="excel-cell text-right text-orange-600 text-xs" id="pctRetIva">8%</td>
-                                <td class="excel-cell text-right text-orange-700 font-mono" id="valRetIva">-$0.00</td>
-                            </tr>
-                            <tr class="bg-orange-50">
-                                <td class="excel-cell text-orange-800 flex items-center">
-                                    <span class="w-2 h-2 rounded-full bg-orange-400 mr-2"></span> Retención ISR
-                                </td>
-                                <td class="excel-cell text-right text-orange-600 text-xs" id="pctRetIsr">1.4%</td>
-                                <td class="excel-cell text-right text-orange-700 font-mono" id="valRetIsr">-$0.00</td>
-                            </tr>
-                            <tr>
-                                <td class="excel-cell font-bold text-slate-500 uppercase text-xs pt-4">Total Deducciones</td>
-                                <td class="excel-cell text-right font-bold text-slate-500 text-xs pt-4" id="pctTotalDed">44.2%</td>
-                                <td class="excel-cell text-right font-bold text-red-500 pt-4" id="valTotalDed">-$0.00</td>
-                            </tr>
-                            <tr class="bg-green-50 border-t-2 border-green-100">
-                                <td class="excel-cell font-bold text-green-800 text-lg">Tu Utilidad Real</td>
-                                <td class="excel-cell"></td>
-                                <td class="excel-cell text-right font-bold text-green-700 text-lg" id="valUtilidad">$0.00</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>Tú recibes (<span id="pctGanancia">0%</span>)</span>
+                    <span>Plataforma + SAT (<span id="pctPlataforma">0%</span>)</span>
                 </div>
+            </div>
 
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between p-2 bg-red-50 rounded text-red-800">
+                    <span>Comisión Uber (30%) + IVA (4.8%)</span>
+                    <span class="font-bold" id="resComision">-$0.00</span>
+                </div>
+                <div class="flex justify-between p-2 bg-orange-50 rounded text-orange-800 border border-orange-100 relative overflow-hidden">
+                    <span class="relative z-10 flex items-center">
+                        Retenciones SAT (ISR + IVA)
+                        <span id="badgePeligro" class="hidden ml-2 px-2 py-0.5 bg-red-600 text-white text-[10px] font-bold rounded uppercase">Castigo Máximo</span>
+                    </span>
+                    <span class="font-bold relative z-10" id="resImpuestos">-$0.00</span>
+                </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-4 text-xs text-gray-400 border-t pt-4">
+                <div>ISR Aplicado: <span id="valISR" class="font-mono font-bold text-gray-600">1.4%</span></div>
+                <div>IVA Retenido: <span id="valIVA" class="font-mono font-bold text-gray-600">8%</span></div>
             </div>
         </div>
     </div>
 
     <script>
-        function formatMoney(amount) {
-            return '$' + amount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let isrRate = 0.014; // 1.4%
+        let ivaRetRate = 0.08; // 8%
+        const commissionRate = 0.30;
+        const ivaCommissionRate = 0.30 * 0.16; // 4.8%
+
+        function setMode(mode) {
+            const btnCon = document.getElementById('btnConRFC');
+            const btnSin = document.getElementById('btnSinRFC');
+            const status = document.getElementById('statusText');
+            const badge = document.getElementById('badgePeligro');
+
+            if (mode === 'conRFC') {
+                // Valores Estándar (Tu Excel)
+                isrRate = 0.014; 
+                ivaRetRate = 0.08;
+                
+                // Estilos
+                btnCon.classList.add('bg-green-600', 'text-white', 'shadow-lg');
+                btnCon.classList.remove('text-slate-400');
+                btnSin.classList.remove('bg-red-600', 'text-white', 'shadow-lg');
+                btnSin.classList.add('text-slate-400');
+                status.innerText = "Régimen Estándar: Retenciones bajas (1.4% ISR, 8% IVA)";
+                status.classList.remove('text-red-400');
+                badge.classList.add('hidden');
+            } else {
+                // Valores Castigo (Sin RFC)
+                isrRate = 0.20; // 20%
+                ivaRetRate = 0.16; // 16%
+                
+                // Estilos
+                btnSin.classList.add('bg-red-600', 'text-white', 'shadow-lg');
+                btnSin.classList.remove('text-slate-400');
+                btnCon.classList.remove('bg-green-600', 'text-white', 'shadow-lg');
+                btnCon.classList.add('text-slate-400');
+                status.innerText = "ALERTA: Sin RFC las retenciones son máximas (20% ISR, 16% IVA)";
+                status.classList.add('text-red-400');
+                badge.classList.remove('hidden');
+            }
+
+            // Actualizar textos informativos de abajo
+            document.getElementById('valISR').innerText = (isrRate * 100).toFixed(1) + "%";
+            document.getElementById('valIVA').innerText = (ivaRetRate * 100).toFixed(0) + "%";
+            
+            calc();
         }
 
-        function calculate() {
-            // Entradas
-            const profitWanted = parseFloat(document.getElementById('targetProfit').value);
-            
-            // Tasas (Desde la Configuración)
-            const comApp = parseFloat(document.getElementById('comisionPct').value) || 0;
-            const retIva = parseFloat(document.getElementById('retIvaPct').value) || 0;
-            const retIsr = parseFloat(document.getElementById('retIsrPct').value) || 0;
-            
-            // Constante IVA (16% del 30% = 4.8%)
-            // La fórmula del Excel suma: 30 + 4.8 + 8 + 1.4
-            const comAppDecimal = comApp / 100;
-            const ivaSobreComision = comAppDecimal * 0.16; 
-            
-            const retIvaDecimal = retIva / 100;
-            const retIsrDecimal = retIsr / 100;
+        function format(num) {
+            return '$' + num.toFixed(2);
+        }
 
-            // Factor Total de Deducción (La suma de todos los porcentajes que te quitan del precio TOTAL)
-            // Ejemplo Excel: 0.30 + 0.048 + 0.08 + 0.014 = 0.442 (44.2%)
-            const totalDeductionFactor = comAppDecimal + ivaSobreComision + retIvaDecimal + retIsrDecimal;
-
-            // Actualizar display de %
-            document.getElementById('factorTotalDisplay').innerText = (totalDeductionFactor * 100).toFixed(1) + "%";
+        function calc() {
+            const target = parseFloat(document.getElementById('target').value);
             
-            document.getElementById('pctComision').innerText = comApp + "%";
-            document.getElementById('pctIvaCom').innerText = (ivaSobreComision * 100).toFixed(1) + "%";
-            document.getElementById('pctRetIva').innerText = retIva + "%";
-            document.getElementById('pctRetIsr').innerText = retIsr + "%";
-            document.getElementById('pctTotalDed').innerText = (totalDeductionFactor * 100).toFixed(1) + "%";
-
-            if (!profitWanted || totalDeductionFactor >= 1) {
-                document.getElementById('finalPriceDisplay').innerText = "$0.00";
-                // Reset table values to 0...
+            if (!target) {
+                document.getElementById('finalPrice').innerText = "$0.00";
                 return;
             }
 
-            // FÓRMULA INVERSA EXACTA
-            // Precio = Ganancia / (1 - FactorDeduccion)
-            const finalPrice = profitWanted / (1 - totalDeductionFactor);
-
-            // Calcular montos absolutos para la tabla (Validación)
-            const mComision = finalPrice * comAppDecimal;
-            const mIvaCom = finalPrice * ivaSobreComision;
-            const mRetIva = finalPrice * retIvaDecimal;
-            const mRetIsr = finalPrice * retIsrDecimal;
-            const totalDedMoney = mComision + mIvaCom + mRetIva + mRetIsr;
-            const checkUtilidad = finalPrice - totalDedMoney;
-
-            // Renderizar
-            document.getElementById('finalPriceDisplay').innerText = formatMoney(finalPrice);
-            document.getElementById('rowPrice').innerText = formatMoney(finalPrice);
+            // Factor Total de Descuento
+            // Comisión (30%) + IVA de Comisión (4.8%) + ISR Retenido + IVA Retenido
+            const totalDeduction = commissionRate + ivaCommissionRate + isrRate + ivaRetRate;
             
-            document.getElementById('valComision').innerText = "-" + formatMoney(mComision);
-            document.getElementById('valIvaCom').innerText = "-" + formatMoney(mIvaCom);
-            document.getElementById('valRetIva').innerText = "-" + formatMoney(mRetIva);
-            document.getElementById('valRetIsr').innerText = "-" + formatMoney(mRetIsr);
+            // Seguridad matemática (Si se acerca al 100% explota)
+            if (totalDeduction >= 0.95) {
+                alert("Imposible calcular: Las deducciones superan el precio.");
+                return;
+            }
+
+            // Fórmula Inversa
+            const finalPrice = target / (1 - totalDeduction);
             
-            document.getElementById('valTotalDed').innerText = "-" + formatMoney(totalDedMoney);
-            document.getElementById('valUtilidad').innerText = formatMoney(checkUtilidad);
+            // Cálculos para desglose
+            const montoComision = finalPrice * (commissionRate + ivaCommissionRate);
+            const montoImpuestos = finalPrice * (isrRate + ivaRetRate);
+            const totalDeducido = montoComision + montoImpuestos;
+
+            // Render
+            document.getElementById('finalPrice').innerText = format(finalPrice);
+            document.getElementById('resComision').innerText = "-" + format(montoComision);
+            document.getElementById('resImpuestos').innerText = "-" + format(montoImpuestos);
+
+            // Gráficas
+            const pctGanancia = (target / finalPrice) * 100;
+            const pctPlat = 100 - pctGanancia;
+            
+            document.getElementById('barGanancia').style.width = pctGanancia + "%";
+            document.getElementById('barPlataforma').style.width = pctPlat + "%";
+            document.getElementById('pctGanancia').innerText = pctGanancia.toFixed(0) + "%";
+            document.getElementById('pctPlataforma').innerText = pctPlat.toFixed(0) + "%";
         }
+        
+        // Iniciar cálculo al cargar
+        calc();
     </script>
 </body>
 </html>
